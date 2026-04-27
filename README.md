@@ -23,19 +23,32 @@ WhatsApp automation service for sending bill PDFs to customers.
 
 - `PORT` - Service port (default: 5001)
 
-## Deployment
+## Deployment Options
 
-This service is designed to be deployed on platforms that support:
-- Node.js 20+
-- Chrome/Chromium installation
-- Persistent file storage for WhatsApp sessions
+Because this service runs a real WhatsApp Web instance using Puppeteer (Chromium) and needs to save session data, you cannot deploy it on standard serverless platforms (like Vercel or standard Heroku).
 
-### Railway Deployment
+You need a platform that supports:
+1. **Node.js**
+2. **Chrome/Chromium installation**
+3. **Persistent file storage** (To save the `.wwebjs_auth` folder so you don't have to scan the QR code every time the server restarts)
 
-1. Connect GitHub repo to Railway
-2. Railway will auto-detect Node.js
-3. Service will be available at provided URL
-4. Use `/qr` endpoint to scan QR code for setup
+### 1. VPS (Virtual Private Server) - **Highly Recommended**
+A dedicated Linux server (like Ubuntu) is the most reliable and cost-effective way to host this.
+- **Providers:** DigitalOcean Droplets, AWS EC2, Hetzner, Linode, Hostinger VPS.
+- **Benefits:** Full control over the file system ensures your WhatsApp session never gets deleted.
+- **How to run:** 
+  Use a process manager like `pm2` to keep it running in the background:
+  ```bash
+  npm install -g pm2
+  pm2 start npm --name "whatsapp-service" -- start
+  ```
+
+### 2. Platform as a Service (Railway, Render)
+You can use services like Railway or Render, but you **MUST** configure persistent storage.
+- **Railway:** Connect your GitHub repo. You must add a **Volume** in Railway and map it to the root directory or `.wwebjs_auth` folder. Without this, your session is lost on every deploy.
+- **Render:** Deploy as a Web Service and attach a **Render Disk** to persist the authentication files.
+
+*Note: For PaaS deployments, you might need to use a Dockerfile to ensure all Chromium dependencies are properly installed.*
 
 ## Local Development
 
